@@ -11,8 +11,8 @@ import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
 import crypto from 'crypto';
-import { initializeApp } from 'firebase/app';
-import { getFirestore, doc, getDoc, setDoc, getDocs, collection, deleteDoc } from 'firebase/firestore';
+import admin from 'firebase-admin';
+import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
 
 dotenv.config();
 
@@ -22,22 +22,57 @@ if (!fs.existsSync(dataDir)) {
 }
 
 // -----------------------------------------------------------------------------
-// Firebase Init and Persistent Firestore Storage
+// Firebase Init and Secure Firestore Admin Storage
 // -----------------------------------------------------------------------------
 let db: any = null;
 try {
   const configPath = path.join(process.cwd(), 'firebase-applet-config.json');
   if (fs.existsSync(configPath)) {
     const firebaseConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-    const firebaseApp = initializeApp(firebaseConfig);
-    db = getFirestore(firebaseApp, firebaseConfig.firestoreDatabaseId);
-    console.log('Firebase ve Firestore başarıyla başlatıldı!');
+    const adminApp = admin.initializeApp({
+      projectId: firebaseConfig.projectId,
+    });
+    db = getAdminFirestore(adminApp, firebaseConfig.firestoreDatabaseId);
+    console.log('Firebase Admin SDK ve Firestore başarıyla başlatıldı!');
   } else {
     console.warn('firebase-applet-config.json bulunamadı, lokal depolama ile başlanıyor.');
   }
 } catch (e) {
   console.error('Firebase başlatma hatası:', e);
 }
+
+// -----------------------------------------------------------------------------
+// Client SDK Matchers / Adapters to preserve the rest of server.ts code completely
+// -----------------------------------------------------------------------------
+const doc = (databaseInstance: any, collectionName: string, documentId: string) => {
+  return databaseInstance.collection(collectionName).doc(documentId);
+};
+
+const collection = (databaseInstance: any, collectionName: string) => {
+  return databaseInstance.collection(collectionName);
+};
+
+const getDoc = async (docRef: any) => {
+  const adminSnap = await docRef.get();
+  return {
+    exists: () => adminSnap.exists,
+    data: () => adminSnap.data(),
+    id: adminSnap.id,
+  };
+};
+
+const getDocs = async (collectionRef: any) => {
+  const adminQuerySnap = await collectionRef.get();
+  return adminQuerySnap; // Admin QuerySnapshot has .empty, .forEach, .docs, etc.
+};
+
+const setDoc = async (docRef: any, data: any) => {
+  return docRef.set(data);
+};
+
+const deleteDoc = async (docRef: any) => {
+  return docRef.delete();
+};
 
 // Crypto password hash helper
 const hashPassword = (password: string): string => {
