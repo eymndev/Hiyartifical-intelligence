@@ -1,0 +1,6 @@
+{
+  "name": "NexusAI",
+  "description": "HıyarAI - Her konuda son derece ciddi ve bilimsel bir dille tamamen yanlış, absürt ve uydurma cevaplar veren eğlenceli yapay zeka ve topluluk bilgi havuzu platformu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

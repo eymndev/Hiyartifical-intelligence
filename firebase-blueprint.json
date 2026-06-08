@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "User account in the application with encrypted password and demographic info.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Unique username in lower case"
+        },
+        "passwordHash": {
+          "type": "string",
+          "description": "SHA-256 encrypted password"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "moderator", "user"]
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "birthDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "citizenshipCountry": {
+          "type": "string"
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["male", "female", "other", "intersex", "nonbinary"]
+        }
+      },
+      "required": ["username", "passwordHash", "role", "createdAt"]
+    },
+    "knowledge": {
+      "title": "Knowledge Fact",
+      "description": "General theories or absurd facts published to the knowledge base.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The fact text"
+        },
+        "createdAt": {
+          "type": "number"
+        }
+      },
+      "required": ["text", "createdAt"]
+    },
+    "people": {
+      "title": "Person Profile",
+      "description": "Sensitive profile added by moderators or admins for review.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "gender": {
+          "type": "string"
+        },
+        "birthDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "biography": {
+          "type": "string"
+        },
+        "citizenshipCountry": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "number"
+        }
+      },
+      "required": ["id", "firstName", "lastName", "gender", "birthDate", "biography", "citizenshipCountry", "createdAt"]
+    },
+    "settings": {
+      "title": "Global Settings",
+      "description": "Age limits and other country-based definitions for the academy.",
+      "type": "object",
+      "properties": {
+        "countries": {
+          "type": "array"
+        },
+        "defaultMinAgeLimit": {
+          "type": "number"
+        }
+      },
+      "required": ["countries", "defaultMinAgeLimit"]
+    },
+    "chat": {
+      "title": "Global Chat Message",
+      "description": "Messages sent in the global public chat room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sender": { "type": "string" },
+        "role": { "type": "string" },
+        "content": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "isAi": { "type": "boolean" }
+      },
+      "required": ["id", "sender", "role", "content", "timestamp"]
+    }
+  },
+  "firestore": {
+    "users": {
+      "schema": "user",
+      "description": "Collection of user accounts indexed by lowercase username"
+    },
+    "knowledge": {
+      "schema": "knowledge",
+      "description": "Collection of general academy theories"
+    },
+    "people": {
+      "schema": "people",
+      "description": "Collection of people with demographic and biographical descriptions"
+    },
+    "settings": {
+      "schema": "settings",
+      "description": "Singleton configuration collection"
+    },
+    "chats": {
+      "schema": "chat",
+      "description": "Collection of global community chat threads and logs"
+    }
+  }
+}
